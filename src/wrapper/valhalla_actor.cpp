@@ -70,9 +70,19 @@ std::string config_file(config_path);
 std::string ValhallaActor::route(const std::string& request) {
     // Convert the request to a std::string
     std::string req = std::string(request);
-    
+
     // Produce the route result
     std::string result = actor->route(req);
-    
+
+    return result;
+}
+
+std::string ValhallaActor::traceAttributes(const std::string& request) {
+    // Map-matching: snap a GPS trace to the road graph and return per-edge
+    // attributes (edge.id, edge.shape, edge.speed, etc) per the request's
+    // `filters.attributes` list. See:
+    //   https://valhalla.github.io/valhalla/api/map-matching/api-reference/
+    std::string req = std::string(request);
+    std::string result = actor->trace_attributes(req);
     return result;
 }

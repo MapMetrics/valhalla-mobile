@@ -35,8 +35,9 @@ private:
     std::unique_ptr<valhalla::baldr::GraphReader> graph_reader;
 public:
     ValhallaActor(const std::string& config_path, ValhallaMobileHttpClient* http_client = nullptr);
-    
+
     std::string route(const std::string& request);
+    std::string traceAttributes(const std::string& request);
 };
 
 #endif // VALHALLAACTOR_H

@@ -2,6 +2,7 @@ package com.valhalla.valhalla
 
 internal interface ValhallaActorProviding {
   fun route(request: String): String
+  fun traceAttributes(request: String): String
 }
 
 /**
@@ -22,5 +23,19 @@ internal class ValhallaActor(private val configPath: String) : ValhallaActorProv
    */
   override fun route(request: String): String {
     return valhallaKotlin.route(request, configPath)
+  }
+
+  /**
+   * Run a trace_attributes (map-matching) request. The request shape is the
+   * standard Valhalla `/trace_attributes` JSON: a `shape` array of {lat, lon}
+   * points plus a `costing` and optional `filters.attributes` list. Returns
+   * the raw JSON response with per-edge attributes (edge.id, edge.shape,
+   * edge.speed, etc.) for the matched portion of the trace.
+   *
+   * @param request
+   * @return
+   */
+  override fun traceAttributes(request: String): String {
+    return valhallaKotlin.traceAttributes(request, configPath)
   }
 }
