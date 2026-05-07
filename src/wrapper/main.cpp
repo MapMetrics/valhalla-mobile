@@ -15,7 +15,7 @@ Java_com_valhalla_valhalla_ValhallaKotlin_route(JNIEnv *env,
                                                 jobject thiz,
                                                 jstring jRequest,
                                                 jstring jConfigPath) {
-    
+
     const char *request = env->GetStringUTFChars(jRequest, 0);
     const char *config_path = env->GetStringUTFChars(jConfigPath, 0);
 
@@ -35,6 +35,45 @@ Java_com_valhalla_valhalla_ValhallaKotlin_route(JNIEnv *env,
         result = "{\"code\":-1,\"message\":\"" + std::string(err.what()) + "\"}";
     } catch (...) {
         printf("[ValhallaActor] route unknown exception");
+        result = "{\"code\":-1,\"message\":\"unknown exception\"}";
+    }
+
+    env->ReleaseStringUTFChars(jRequest, request);
+    env->ReleaseStringUTFChars(jConfigPath, config_path);
+
+    return env->NewStringUTF(result.c_str());
+}
+
+extern "C"
+JNIEXPORT jstring
+
+JNICALL
+Java_com_valhalla_valhalla_ValhallaKotlin_traceAttributes(JNIEnv *env,
+                                                          jobject thiz,
+                                                          jstring jRequest,
+                                                          jstring jConfigPath) {
+
+    const char *request = env->GetStringUTFChars(jRequest, 0);
+    const char *config_path = env->GetStringUTFChars(jConfigPath, 0);
+
+    std::string result;
+    try {
+        // Match the route() pattern: new actor per call. Upstream's
+        // trace.clear() fix in valhalla 3.6.2+ makes this safe even though
+        // map-matching previously could not run twice on a reused actor.
+        ValhallaActor valhallaActor(config_path);
+        result = valhallaActor.traceAttributes(request);
+    } catch (const valhalla::valhalla_exception_t &err) {
+        printf("[ValhallaActor] traceAttributes valhalla_exception: %s\n", err.what());
+        std::string code = std::to_string(err.code);
+        std::string message = err.message.c_str();
+
+        result = "{\"code\":" + code + ",\"message\":\"" + message + "\"}";
+    } catch (const std::exception &err) {
+        printf("[ValhallaActor] traceAttributes std::exception: %s\n", err.what());
+        result = "{\"code\":-1,\"message\":\"" + std::string(err.what()) + "\"}";
+    } catch (...) {
+        printf("[ValhallaActor] traceAttributes unknown exception");
         result = "{\"code\":-1,\"message\":\"unknown exception\"}";
     }
 
@@ -68,6 +107,27 @@ std::string route(const char *request, void* actor) {
         result = "{\"code\":-1,\"message\":\"" + std::string(err.what()) + "\"}";
     } catch (...) {
         printf("[ValhallaActor] route unknown exception");
+        result = "{\"code\":-1,\"message\":\"unknown exception\"}";
+    }
+
+    return result;
+}
+
+std::string traceAttributes(const char *request, void* actor) {
+    std::string result;
+    try {
+        result = ((ValhallaActor*) actor)->traceAttributes(request);
+    } catch (const valhalla::valhalla_exception_t &err) {
+        printf("[ValhallaActor] traceAttributes valhalla_exception: %s\n", err.what());
+        std::string code = std::to_string(err.code);
+        std::string message = err.message.c_str();
+
+        result = "{\"code\":" + code + ",\"message\":\"" + message + "\"}";
+    } catch (const std::exception &err) {
+        printf("[ValhallaActor] traceAttributes std::exception: %s\n", err.what());
+        result = "{\"code\":-1,\"message\":\"" + std::string(err.what()) + "\"}";
+    } catch (...) {
+        printf("[ValhallaActor] traceAttributes unknown exception");
         result = "{\"code\":-1,\"message\":\"unknown exception\"}";
     }
 

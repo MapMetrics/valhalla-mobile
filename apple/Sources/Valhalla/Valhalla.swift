@@ -3,12 +3,14 @@ import ValhallaModels
 import ValhallaConfigModels
 
 public protocol ValhallaProviding {
-    
+
     init(_ config: ValhallaConfig) throws
-    
+
     init(configPath: String) throws
 
     func route(request: RouteRequest) throws -> RouteResponse
+
+    func traceAttributes(rawRequest request: String) -> String
 }
 
 public final class Valhalla: ValhallaProviding {
@@ -58,5 +60,18 @@ public final class Valhalla: ValhallaProviding {
 
     public func route(rawRequest request: String) -> String {
         actor!.route(request)
+    }
+
+    /// Map-matching: snap a GPS trace to the road graph and return per-edge
+    /// attributes per the request's `filters.attributes` list. Returns the
+    /// raw Valhalla `/trace_attributes` response JSON.
+    ///
+    /// A typed wrapper isn't provided yet — the response shape varies by
+    /// requested filters and the typed model lives in `ValhallaModels`,
+    /// which doesn't yet model trace_attributes responses. Callers should
+    /// decode the raw string against their own model. PRs welcome to add a
+    /// typed `traceAttributes(request:)` overload.
+    public func traceAttributes(rawRequest request: String) -> String {
+        actor!.traceAttributes(request)
     }
 }
